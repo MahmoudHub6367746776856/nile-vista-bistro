@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  HOSTESS
+  MANAGER
+  SUPER_ADMIN
+}
+
+enum ReservationStatus {
+  PENDING
+  PENDING_PAYMENT
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  SEATED
+  EXPIRED
+  CANCELLED
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  phone        String   @unique
+  role         Role     @default(CUSTOMER)
+  vipStatus    Boolean  @default(false) @map("vip_status")
+  dietaryNotes String?  @map("dietary_notes")
+  createdAt    DateTime @db.Timestamptz(3) @default(now()) @map("created_at")
+  updatedAt    DateTime @db.Timestamptz(3) @updatedAt @map("updated_at")
+
+  reservations Reservation[]
+  waitlist     Waitlist[]
+
+  @@index([phone])
+  @@index([role])
+  @@map("users")
+}
+
+model DiningZone {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  isVip       Boolean  @default(false) @map("is_vip")
+  createdAt   DateTime @db.Timestamptz(3) @default(now()) @map("created_at")
+  updatedAt   DateTime @db.Timestamptz(3) @updatedAt @map("updated_at")
+
+  tables   DiningTable[]
+  waitlist Waitlist[]
+
+  @@index([name])
+  @@map("dining_zones")
+}
+
+model DiningTable {
+  id                 String      @id @default(uuid()) @db.Uuid
+  zoneId             String      @map("zone_id") @db.Uuid
+  tableNumber        String      @map("table_number")
+  minCapacity        Int         @map("min_capacity")
+  maxCapacity        Int         @map("max_capacity")
+  status             TableStatus @default(AVAILABLE)
+  isActive           Boolean     @default(true) @map("is_active")
+  combinationGroupId String?  @map("combination_group_id")
+  createdAt          DateTime @db.Timestamptz(3) @default(now()) @map("created_at")
+  updatedAt          DateTime @db.Timestamptz(3) @updatedAt @map("updated_at")
+
+  zone         DiningZone    @relation(fields: [zoneId], references: [id])
+  reservations Reservation[]
+
+  @@unique([zoneId, tableNumber])
+  @@index([zoneId])
+  @@index([combinationGroupId])
+  @@map("dining_tables")
+}
+
+model Reservation {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  tableId         String            @map("table_id") @db.Uuid
+  partySize       Int               @map("party_size")
+  reservationTime DateTime @db.Timestamptz(3)          @map("reservation_time")
+  durationMinutes Int               @default(90) @map("duration_minutes")
+  status          ReservationStatus @default(PENDING)
+  depositRequired Boolean           @default(false) @map("deposit_required")
+  depositAmount   Decimal           @default(0) @map("deposit_amount") @db.Decimal(10, 2)
+  depositPaid     Boolean           @default(false) @map("deposit_paid")
+  specialRequests String?           @map("special_requests")
+  createdAt       DateTime @db.Timestamptz(3)          @default(now()) @map("created_at")
+  updatedAt       DateTime @db.Timestamptz(3)          @updatedAt @map("updated_at")
+
+  user     User        @relation(fields: [userId], references: [id])
+  table    DiningTable @relation(fields: [tableId], references: [id])
+  payments Payment[]
+
+  @@index([reservationTime, tableId])
+  @@index([userId])
+  @@index([status])
+  @@index([reservationTime])
+  @@map("reservations")
+}
+
+model Payment {
+  id                   String        @id @default(uuid()) @db.Uuid
+  reservationId        String        @map("reservation_id") @db.Uuid
+  stripeSessionId      String        @map("stripe_session_id") @db.VarChar(255)
+  stripePaymentIntentId String?      @map("stripe_payment_intent_id") @db.VarChar(255)
+  amount               Decimal       @default(0) @map("amount") @db.Decimal(10, 2)
+  currency             String        @default("usd") @db.VarChar(3)
+  status               PaymentStatus @default(PENDING)
+  paidAt               DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt            DateTime @db.Timestamptz(3)      @default(now()) @map("created_at")
+  updatedAt            DateTime @db.Timestamptz(3)      @updatedAt @map("updated_at")
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@unique([stripeSessionId])
+  @@index([reservationId])
+  @@index([status])
+  @@map("payments")
+}
+
+model Waitlist {
+  id              String         @id @default(uuid()) @db.Uuid
+  userId          String         @map("user_id") @db.Uuid
+  partySize       Int            @map("party_size")
+  preferredZoneId String?        @map("preferred_zone_id") @db.Uuid
+  status          WaitlistStatus @default(WAITING)
+  createdAt       DateTime @db.Timestamptz(3)       @default(now()) @map("created_at")
+  updatedAt       DateTime @db.Timestamptz(3)       @updatedAt @map("updated_at")
+
+  user          User        @relation(fields: [userId], references: [id])
+  preferredZone DiningZone? @relation(fields: [preferredZoneId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([preferredZoneId])
+  @@index([createdAt])
+  @@map("waitlist")
+}

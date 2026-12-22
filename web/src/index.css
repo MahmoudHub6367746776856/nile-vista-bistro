@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(29, 29, 31, 0.25) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(29, 29, 31, 0.25);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::selection {
+    background: rgba(0, 113, 227, 0.2);
+    color: #1d1d1f;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[28px] border border-line bg-surface;
+  }
+
+  .paper-card {
+    @apply rounded-2xl border border-line bg-paper;
+  }
+
+  .hairline {
+    @apply border border-line;
+  }
+
+  .gold-text {
+    @apply bg-gold-gradient bg-clip-text text-transparent;
+    background-size: 200% auto;
+  }
+
+  .gold-ring {
+    box-shadow:
+      0 0 0 1px rgba(212, 175, 55, 0.95),
+      0 0 0 5px rgba(212, 175, 55, 0.18),
+      0 0 22px -6px rgba(212, 175, 55, 0.5);
+  }
+
+  .emerald-ring {
+    box-shadow:
+      0 0 0 1px rgba(16, 185, 129, 0.9),
+      0 0 14px -6px rgba(16, 185, 129, 0.35);
+  }
+
+  .shimmer-surface {
+    background: linear-gradient(
+      100deg,
+      rgba(214, 214, 218, 0.35) 40%,
+      rgba(232, 232, 236, 0.7) 50%,
+      rgba(214, 214, 218, 0.35) 60%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-azure py-3 px-7 text-sm font-semibold text-white transition-colors;
+  }
+  .btn-primary:hover {
+    background-color: #0077ed;
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors;
+  }
+  .btn-ink:hover {
+    background-color: #3a3a3c;
+  }
+  .btn-ink:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors;
+  }
+  .btn-outline:hover {
+    border-color: #b9b9c0;
+    background-color: #fafafc;
+  }
+  .btn-outline:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted;
+  }
+
+  .section-eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-muted;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
